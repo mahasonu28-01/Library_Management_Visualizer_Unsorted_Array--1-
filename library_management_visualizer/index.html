@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101b2d" />
+  <title>Library Management</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="brand-copy">
+        <div class="eyebrow">BOOK RECORDS · UNSORTED ARRAY</div>
+        <h1>Library Management</h1>
+        <p class="subtitle">Manage books and watch each array operation happen.</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="approach-pill"><span class="live-dot"></span> Unsorted Array</span>
+        <button class="button button-quiet" id="resetBtn" type="button" title="Clear all books and timing results">Reset</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stats-grid" aria-label="Library statistics">
+        <article class="stat-card">
+          <div class="stat-label">BOOKS IN ARRAY</div>
+          <div class="stat-value" id="bookCount">0</div>
+          <div class="stat-foot">Current number of records</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">ARRAY LENGTH</div>
+          <div class="stat-value" id="arrayLength">0 <small>/ dynamic</small></div>
+          <div class="stat-foot">Grows when a book is added</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">NEXT INDEX</div>
+          <div class="stat-value" id="nextIndex">0</div>
+          <div class="stat-foot">Where the next book will be placed</div>
+        </article>
+        <article class="stat-card stat-card-accent">
+          <div class="stat-label">LAST OPERATION</div>
+          <div class="stat-value stat-operation" id="lastOperation">—</div>
+          <div class="stat-foot" id="lastOperationTime">No operation measured yet</div>
+        </article>
+      </section>
+
+      <section class="work-grid" aria-label="Book operations">
+        <article class="panel add-panel">
+          <div class="panel-heading">
+            <div class="heading-icon icon-add">＋</div>
+            <div><h2>Add a book</h2><p>Insert a new record at the end of the array.</p></div>
+          </div>
+          <form id="addForm" class="form-stack">
+            <label>ISBN <span class="required">*</span>
+              <input id="addIsbn" name="isbn" type="text" placeholder="e.g. 9780131103627" maxlength="24" autocomplete="off" required />
+            </label>
+            <label>Book title <span class="required">*</span>
+              <input id="addTitle" name="title" type="text" placeholder="Enter book title" maxlength="100" required />
+            </label>
+            <label>Author <span class="required">*</span>
+              <input id="addAuthor" name="author" type="text" placeholder="Enter author name" maxlength="80" required />
+            </label>
+            <button class="button button-primary" id="addBtn" type="submit"><span>＋</span> Insert Book</button>
+          </form>
+          <div class="micro-note"><span class="note-dot"></span> New books are appended at index <strong id="insertIndexHint">0</strong>.</div>
+        </article>
+
+        <article class="panel search-panel">
+          <div class="panel-heading">
+            <div class="heading-icon icon-search">⌕</div>
+            <div><h2>Search by ISBN</h2><p>Linear search checks the array from index 0.</p></div>
+          </div>
+          <form id="searchForm" class="form-stack compact-form">
+            <label>ISBN to search
+              <input id="searchIsbn" type="text" placeholder="Enter ISBN number" maxlength="24" autocomplete="off" required />
+            </label>
+            <button class="button button-secondary" id="searchBtn" type="submit">Search Book <span>→</span></button>
+          </form>
+          <div class="result-box" id="searchResult" aria-live="polite">
+            <div class="result-placeholder"><span class="result-symbol">⌕</span><span>Search result will appear here.</span></div>
+          </div>
+        </article>
+
+        <article class="panel delete-panel">
+          <div class="panel-heading">
+            <div class="heading-icon icon-delete">−</div>
+            <div><h2>Delete a book</h2><p>Find the ISBN, remove it, then shift later entries left.</p></div>
+          </div>
+          <form id="deleteForm" class="form-stack compact-form">
+            <label>ISBN to delete
+              <input id="deleteIsbn" type="text" placeholder="Enter ISBN number" maxlength="24" autocomplete="off" required />
+            </label>
+            <button class="button button-danger" id="deleteBtn" type="submit">Delete Book <span>×</span></button>
+          </form>
+          <div class="result-box result-box-muted" id="deleteResult" aria-live="polite">
+            <div class="result-placeholder"><span class="result-symbol">−</span><span>Deletion status will appear here.</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel array-panel">
+        <div class="section-topline">
+          <div>
+            <div class="section-kicker">LIVE DATA STRUCTURE</div>
+            <h2>Unsorted Array</h2>
+            <p class="section-description">Books stay in insertion order. Array length changes with every insert and delete.</p>
+          </div>
+          <div class="array-meta">
+            <span class="meta-chip">Length <strong id="metaLength">0</strong></span>
+            <span class="meta-chip">Capacity <strong>Dynamic</strong></span>
+          </div>
+        </div>
+        <div class="array-stage" id="arrayStage" aria-live="polite">
+          <div class="empty-array">
+            <div class="empty-stack"><span>＋</span></div>
+            <strong>No books in the array yet</strong>
+            <p>Add your first book above. It will appear at index 0.</p>
+          </div>
+        </div>
+        <div class="array-footer">
+          <div class="array-legend"><span class="legend-key legend-current"></span> Current record <span class="legend-key legend-scan"></span> Being checked <span class="legend-key legend-found"></span> Match found</div>
+          <button id="loadSamplesBtn" class="text-button" type="button">Load example books</button>
+        </div>
+        <div class="operation-status" id="operationStatus" aria-live="polite"><span class="status-dot"></span><span>Ready. Add a book to begin.</span></div>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel timing-panel">
+          <div class="section-topline lower-heading">
+            <div><div class="section-kicker">MEASURED EXECUTION TIME</div><h2>Operation Timer</h2><p class="section-description">Time is measured for the array operation itself, not as a countdown.</p></div>
+            <span class="timer-badge">performance.now()</span>
+          </div>
+          <div class="timing-grid">
+            <div class="timing-card">
+              <div class="timing-label"><span class="timing-dot insert-dot"></span> INSERT</div>
+              <div class="timing-value" id="insertLast">—</div><div class="timing-caption">Last time</div>
+              <div class="timing-total">Total <strong id="insertTotal">0.0000 ms</strong><span id="insertRuns">0 runs</span></div>
+            </div>
+            <div class="timing-card">
+              <div class="timing-label"><span class="timing-dot search-dot"></span> SEARCH</div>
+              <div class="timing-value" id="searchLast">—</div><div class="timing-caption">Last time</div>
+              <div class="timing-total">Total <strong id="searchTotal">0.0000 ms</strong><span id="searchRuns">0 runs</span></div>
+            </div>
+            <div class="timing-card">
+              <div class="timing-label"><span class="timing-dot delete-dot"></span> DELETE</div>
+              <div class="timing-value" id="deleteLast">—</div><div class="timing-caption">Last time</div>
+              <div class="timing-total">Total <strong id="deleteTotal">0.0000 ms</strong><span id="deleteRuns">0 runs</span></div>
+            </div>
+            <div class="timing-card">
+              <div class="timing-label"><span class="timing-dot sort-dot"></span> A–Z SORT</div>
+              <div class="timing-value" id="sortLast">—</div><div class="timing-caption">Last time</div>
+              <div class="timing-total">Total <strong id="sortTotal">0.0000 ms</strong><span id="sortRuns">0 runs</span></div>
+            </div>
+          </div>
+          <p class="timing-footnote">Note: These are very short in-browser execution times. The visual step animation is excluded so it does not distort the algorithm timing.</p>
+        </article>
+
+        <article class="panel log-panel">
+          <div class="section-topline lower-heading">
+            <div><div class="section-kicker">SESSION HISTORY</div><h2>Recent Operations</h2><p class="section-description">A record of actions performed in this session.</p></div>
+          </div>
+          <div class="log-list" id="operationLog"><div class="log-empty">No operations recorded yet.</div></div>
+        </article>
+      </section>
+
+      <section class="panel alphabetical-panel">
+        <div class="section-topline alpha-topline">
+          <div><div class="section-kicker">BOOK CATALOGUE</div><h2>Alphabetical Book Display</h2><p class="section-description">Sort a copy of the records by title. The original unsorted array above is not changed.</p></div>
+          <button class="button button-outline" id="sortBtn" type="button">Display A–Z <span>↗</span></button>
+        </div>
+        <div class="table-wrap" id="alphabeticalTable">
+          <div class="table-empty">Choose “Display A–Z” to arrange the current books by title.</div>
+        </div>
+      </section>
+
+      <section class="panel comparison-panel">
+        <div class="section-kicker">DATA STRUCTURE COMPARISON</div>
+        <h2>Why use an Unsorted Array?</h2>
+        <p class="section-description comparison-intro">This visualizer implements the unsorted array approach. The table compares its typical operation costs with a balanced Binary Search Tree and a Hash Table.</p>
+        <div class="table-wrap">
+          <table class="complexity-table">
+            <thead><tr><th>Operation</th><th class="selected-col">Unsorted Array <span class="implemented-tag">Implemented</span></th><th>Balanced BST</th><th>Hash Table</th></tr></thead>
+            <tbody>
+              <tr><td>Insert</td><td class="selected-col"><strong>O(1)</strong> append*</td><td>O(log n)</td><td>O(1) average</td></tr>
+              <tr><td>Search by ISBN</td><td class="selected-col"><strong>O(n)</strong> linear search</td><td>O(log n)</td><td>O(1) average</td></tr>
+              <tr><td>Delete</td><td class="selected-col"><strong>O(n)</strong> search + shift</td><td>O(log n)</td><td>O(1) average</td></tr>
+              <tr><td>Alphabetical display</td><td class="selected-col">O(n log n) sort a copy</td><td>O(n) in-order**</td><td>O(n log n) sort keys</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="comparison-notes"><span>*</span> Appending is O(1) amortized; this demo also checks for duplicate ISBNs with a linear scan. <span>**</span> Balanced BST costs assume the tree is keyed by title for alphabetical traversal. Hash table times are average-case; collisions can make operations slower.</div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>Library Management</span><span>Unsorted Array · Linear Search · Dynamic Array</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
